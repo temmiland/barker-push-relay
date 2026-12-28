@@ -1,0 +1,30 @@
+services:
+  push-relay:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      APNS_KEY_PATH: /app/apns-key.p8
+      DB_PATH: /data/push.db
+      HOST: 0.0.0.0
+      PORT: 8080
+    ports:
+      - "127.0.0.1:${PUSH_RELAY_PORT:-8080}:8080"
+    volumes:
+      - data:/data
+      - type: bind
+        source: ./apns-key.p8
+        target: /app/apns-key.p8
+        read_only: true
+        bind:
+          create_host_path: false
+    # Rotates the log. Anyone can cause a line by calling an unknown callback URL.
+    logging:
+      driver: local
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  data:

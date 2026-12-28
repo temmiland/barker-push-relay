@@ -1,0 +1,16 @@
+services:
+  push-relay:
+    networks:
+      - proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.${PUSH_RELAY_NAME:-barker-push-relay}.rule=Host(`${PUSH_RELAY_HOST:?set the public relay hostname}`)"
+      - "traefik.http.routers.${PUSH_RELAY_NAME:-barker-push-relay}.entrypoints=websecure"
+      - "traefik.http.routers.${PUSH_RELAY_NAME:-barker-push-relay}.tls.certresolver=${TRAEFIK_CERT_RESOLVER:-letsencrypt}"
+      - "traefik.http.routers.${PUSH_RELAY_NAME:-barker-push-relay}.service=${PUSH_RELAY_NAME:-barker-push-relay}"
+      - "traefik.http.services.${PUSH_RELAY_NAME:-barker-push-relay}.loadbalancer.server.port=8080"
+      - "traefik.docker.network=proxy"
+
+networks:
+  proxy:
+    external: true
